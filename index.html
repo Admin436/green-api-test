@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>GREEN-API Test Task</title>
+    <style>
+        body { font-family: sans-serif; display: flex; padding: 20px; gap: 30px; justify-content: center; }
+        .controls { width: 350px; display: flex; flex-direction: column; gap: 10px; }
+        .output { width: 500px; }
+        input, textarea, button { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        textarea { height: 400px; font-family: monospace; background: #f8f9fa; resize: none; }
+        button { cursor: pointer; background: #f0f0f0; transition: 0.2s; }
+        button:hover { background: #e0e0e0; }
+        .section { border: 1px solid #eee; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
+        label { font-size: 12px; color: #666; margin-bottom: 4px; display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <input type="text" id="idInstance" placeholder="idInstance">
+        <input type="text" id="apiTokenInstance" placeholder="ApiTokenInstance">
+        
+        <button onclick="callGet('getSettings')">getSettings</button>
+        <button onclick="callGet('getStateInstance')">getStateInstance</button>
+
+        <div class="section">
+            <input type="text" id="chatIdMsg" placeholder="79991234567 (chatId)">
+            <textarea id="messageText" placeholder="Введите сообщение" style="height: 60px; margin-top: 5px;"></textarea>
+            <button onclick="sendMessage()" style="margin-top: 5px;">sendMessage</button>
+        </div>
+
+        <div class="section">
+            <input type="text" id="chatIdFile" placeholder="79991234567 (chatId)">
+            <input type="text" id="fileUrl" placeholder="https://url-to-file.jpg" style="margin-top: 5px;">
+            <button onclick="sendFile()" style="margin-top: 5px;">sendFileByUrl</button>
+        </div>
+    </div>
+
+    <div class="output">
+        <label>Ответ от API:</label>
+        <textarea id="responseField" readonly></textarea>
+    </div>
+
+    <script>
+        const getBaseUrl = () => {
+            const id = document.getElementById('idInstance').value;
+            const token = document.getElementById('apiTokenInstance').value;
+            return `https://api.green-api.com/waInstance${id}`;
+        };
+
+        const getAuthToken = () => document.getElementById('apiTokenInstance').value;
+
+        async function printResponse(response) {
+            const out = document.getElementById('responseField');
+            try {
+                const data = await response.json();
+                out.value = JSON.stringify(data, null, 4);
+            } catch (e) {
+                out.value = "Ошибка при получении данных";
+            }
+        }
+
+        function callGet(method) {
+            fetch(`${getBaseUrl()}/${method}/${getAuthToken()}`)
+                .then(printResponse);
+        }
+
+        function sendMessage() {
+            const body = {
+                chatId: `${document.getElementById('chatIdMsg').value}@c.us`,
+                message: document.getElementById('messageText').value
+            };
+            fetch(`${getBaseUrl()}/sendMessage/${getAuthToken()}`, {
+                method: 'POST',
+                body: JSON.stringify(body)
+            }).then(printResponse);
+        }
+
+        function sendFile() {
+            const url = document.getElementById('fileUrl').value;
+            const body = {
+                chatId: `${document.getElementById('chatIdFile').value}@c.us`,
+                urlFile: url,
+                fileName: url.split('/').pop() || 'file'
+            };
+            fetch(`${getBaseUrl()}/sendFileByUrl/${getAuthToken()}`, {
+                method: 'POST',
+                body: JSON.stringify(body)
+            }).then(printResponse);
+        }
+    </script>
+</body>
+</html>
